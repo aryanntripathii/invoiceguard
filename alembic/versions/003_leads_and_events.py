@@ -59,8 +59,13 @@ def upgrade() -> None:
     op.execute(
         sa.text(
             "INSERT INTO tenants (id, name, is_demo, auto_approve_clean, retention_days, max_invoices, expires_at, created_at) "
-            "VALUES (:id, :name, 0, 0, 3650, NULL, NULL, CURRENT_TIMESTAMP)"
-        ).bindparams(id=PLATFORM_TENANT_ID, name="InvoiceGuard Platform")
+            "VALUES (:id, :name, :is_demo, :auto_approve_clean, 3650, NULL, NULL, CURRENT_TIMESTAMP)"
+        ).bindparams(
+            sa.bindparam("is_demo", False, type_=sa.Boolean()),
+            sa.bindparam("auto_approve_clean", False, type_=sa.Boolean()),
+            id=PLATFORM_TENANT_ID,
+            name="InvoiceGuard Platform",
+        )
     )
 
 
