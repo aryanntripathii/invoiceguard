@@ -11,6 +11,7 @@ const state = {
   order: "desc",
   selectedId: null,
   loading: false,
+  error: null,
   onboarding: false,
   uploadQueue: [],
   theme: "light",

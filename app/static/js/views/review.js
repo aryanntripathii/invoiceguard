@@ -1,9 +1,9 @@
-import { el, clear, money, relativeTime } from "../ui/dom.js";
+import { el, clear, money, relativeTime, formatDate, truncText } from "../ui/dom.js?v=3";
 import { statusIcon, icons } from "../ui/icons.js";
-import { statusLabel } from "../ui/status.js";
+import { statusLabel } from "../ui/status.js?v=3";
 import { api } from "../api.js";
 import { toast } from "../ui/toast.js";
-import { confirmDialog, promptDialog } from "../ui/dialog.js";
+import { confirmDialog, promptDialog } from "../ui/dialog.js?v=3";
 import { openDrawer, closeDrawer, getDrawerEl } from "../ui/drawer.js";
 import { getState, setState } from "../state.js";
 
@@ -23,6 +23,7 @@ const ISSUE_EXPLAIN = {
 const ISSUE_FIELD = {
   MATH_TOTAL: "total",
   MATH_LINE_ITEMS: "subtotal",
+  MATH_LINE_ITEM: "total",
   GSTIN_INVALID: "gstin",
   GSTIN_MISSING: "gstin",
   DUPLICATE: "invoice_number",
@@ -32,12 +33,26 @@ const ISSUE_FIELD = {
   NEGATIVE_AMOUNT: "total",
 };
 
+const FIELD_LABELS = {
+  total: "Total",
+  subtotal: "Subtotal",
+  gstin: "GSTIN / VAT",
+  invoice_number: "Invoice number",
+  invoice_date: "Invoice date",
+};
+
 let objectUrl = null;
 
 export async function openReview(id) {
   setState({ selectedId: id });
   const shell = el("div", { className: "drawer-inner" });
-  shell.appendChild(el("div", { className: "drawer-pad muted", text: "Loading…" }));
+  shell.appendChild(
+    el("div", { className: "drawer-pad" }, [
+      el("div", { className: "skeleton" }),
+      el("div", { className: "skeleton" }),
+      el("div", { className: "skeleton" }),
+    ])
+  );
   openDrawer(shell, {
     onClose: () => {
       revokePreview();
@@ -79,13 +94,17 @@ async function paintReview(shell, inv, events) {
   const pill = el("span", { className: `pill pill-${inv.status}` });
   pill.append(statusIcon(inv.status), document.createTextNode(` ${statusLabel(inv.status)}`));
 
+  const vendorTitle = truncText(inv.vendor_name || "Unknown vendor", "display truncate");
+  const numberLine = truncText(inv.invoice_number || "—", "muted mono truncate");
   const header = el("div", { className: "toolbar drawer-header" }, [
-    el("div", {}, [
-      el("div", { className: "row row-gap row-align row-wrap" }, [
-        el("strong", { className: "display", text: inv.vendor_name || "Unknown vendor" }),
-        pill,
-      ]),
-      el("div", { className: "muted mono", text: inv.invoice_number || "—" }),
+    el("div", { className: "drawer-header-text" }, [
+      el("div", { className: "row row-gap row-align row-wrap" }, [vendorTitle, pill]),
+      numberLine,
+      el("div", {
+        className: "muted",
+        text: `Uploaded ${relativeTime(inv.created_at) || "—"}`,
+        title: inv.created_at || undefined,
+      }),
     ]),
     el("button", {
       type: "button",
@@ -105,16 +124,19 @@ async function paintReview(shell, inv, events) {
   if ((inv.issues || []).length) {
     const issuesWrap = el("div", {}, [el("div", { className: "section-title", text: "Issues" })]);
     for (const issue of inv.issues) {
+      const fieldKey = ISSUE_FIELD[issue.code];
+      const fieldName = FIELD_LABELS[fieldKey] || fieldKey || "Invoice";
       const explain = ISSUE_EXPLAIN[issue.code] || issue.message;
       issuesWrap.appendChild(
         el("button", {
           type: "button",
           className: "issue-card issue-stack",
-          onClick: () => highlightField(ISSUE_FIELD[issue.code]),
+          onClick: () => highlightField(fieldKey),
         }, [
           el("div", { className: "row row-gap row-align" }, [
             statusIcon(issue.severity === "warning" ? "needs_review" : "failed"),
             el("span", { className: "code", text: issue.code }),
+            el("span", { className: "muted issue-field", text: fieldName }),
           ]),
           el("div", { text: explain }),
         ])
@@ -142,18 +164,18 @@ async function paintReview(shell, inv, events) {
 
   detail.appendChild(section("Invoice", [
     numberField,
-    field("invoice_date", "Date", inv.invoice_date),
-    field("due_date", "Due", inv.due_date),
+    field("invoice_date", "Date", formatDate(inv.invoice_date)),
+    field("due_date", "Due", formatDate(inv.due_date)),
     field("currency", "Currency", inv.currency),
   ]));
 
-  const totalField = field("total", "Total", money(inv.total, inv.currency));
+  const totalField = field("total", "Total", money(inv.total, inv.currency), false, { amount: true });
   if (issueCodes.has("MATH_TOTAL") || issueCodes.has("NEGATIVE_AMOUNT")) {
     totalField.classList.add("field-highlight");
   }
   const amounts = section("Amounts", [
-    field("subtotal", "Subtotal", money(inv.subtotal, inv.currency)),
-    field("tax", "Tax", money(inv.tax_amount, inv.currency)),
+    field("subtotal", "Subtotal", money(inv.subtotal, inv.currency), false, { amount: true }),
+    field("tax", "Tax", money(inv.tax_amount, inv.currency), false, { amount: true }),
     totalField,
   ]);
   amounts.appendChild(totalCheck(inv));
@@ -161,7 +183,7 @@ async function paintReview(shell, inv, events) {
   detail.appendChild(amounts);
 
   if ((inv.line_items || []).length) {
-    const table = el("table", { className: "data" });
+    const table = el("table", { className: "data line-items-table" });
     table.appendChild(
       el("thead", {}, [
         el("tr", {}, [
@@ -176,7 +198,7 @@ async function paintReview(shell, inv, events) {
     for (const li of inv.line_items) {
       tbody.appendChild(
         el("tr", {}, [
-          el("td", { text: li.description || "—" }),
+          el("td", {}, [truncText(li.description || "—", "truncate")]),
           el("td", { className: "num", text: String(li.quantity ?? "") }),
           el("td", { className: "num", text: money(li.unit_price, inv.currency) }),
           el("td", { className: "num", text: money(li.amount, inv.currency) }),
@@ -184,7 +206,10 @@ async function paintReview(shell, inv, events) {
       );
     }
     table.appendChild(tbody);
-    detail.appendChild(el("div", {}, [el("div", { className: "section-title", text: "Line items" }), table]));
+    const scroll = el("div", { className: "table-scroll" }, [table]);
+    detail.appendChild(
+      el("div", {}, [el("div", { className: "section-title", text: "Line items" }), scroll])
+    );
   }
 
   detail.appendChild(
@@ -220,66 +245,75 @@ async function paintReview(shell, inv, events) {
 
   const split = el("div", { className: "drawer-split" }, [previewPane, detail]);
   const footer = el("div", { className: "drawer-footer" });
+  const actionBtns = [];
+
+  function setSaving(on) {
+    for (const b of actionBtns) b.disabled = on;
+  }
 
   if (canAct) {
-    footer.append(
-      el("button", {
-        type: "button",
-        className: "btn btn-primary",
-        text: "Approve",
-        onClick: () => doApprove(inv),
-      }),
-      el("button", {
-        type: "button",
-        className: "btn btn-danger",
-        text: "Reject",
-        onClick: () => doReject(inv),
-      })
-    );
+    const approveBtn = el("button", {
+      type: "button",
+      className: "btn btn-primary",
+      text: "Approve",
+      onClick: () => doApprove(inv, setSaving),
+    });
+    const rejectBtn = el("button", {
+      type: "button",
+      className: "btn btn-danger",
+      text: "Reject",
+      onClick: () => doReject(inv, setSaving),
+    });
+    actionBtns.push(approveBtn, rejectBtn);
+    footer.append(approveBtn, rejectBtn);
   }
   if (isFailed) {
-    footer.appendChild(
-      el("button", {
-        type: "button",
-        className: "btn btn-primary",
-        text: "Retry",
-        onClick: async () => {
-          try {
-            await api(`/v1/invoices/${inv.id}/retry`, { method: "POST", body: {} });
-            toast("Queued for retry");
-            closeDrawer();
-            setState({ refreshToken: Date.now() });
-          } catch (err) {
-            handleActionError(err, inv.id);
-          }
-        },
-      })
-    );
-  }
-  footer.appendChild(
-    el("button", {
+    const retryBtn = el("button", {
       type: "button",
-      className: "btn btn-ghost",
-      text: "Delete",
+      className: "btn btn-primary",
+      text: "Retry",
       onClick: async () => {
-        const ok = await confirmDialog({
-          title: "Delete invoice",
-          message: "The file is purged and can't be undone.",
-          confirmLabel: "Delete",
-          danger: true,
-        });
-        if (!ok) return;
+        setSaving(true);
         try {
-          await api(`/v1/invoices/${inv.id}`, { method: "DELETE" });
-          toast("Deleted");
+          await api(`/v1/invoices/${inv.id}/retry`, { method: "POST", body: {} });
+          toast("Queued for retry");
           closeDrawer();
           setState({ refreshToken: Date.now() });
         } catch (err) {
           handleActionError(err, inv.id);
+          setSaving(false);
         }
       },
-    })
-  );
+    });
+    actionBtns.push(retryBtn);
+    footer.appendChild(retryBtn);
+  }
+  const deleteBtn = el("button", {
+    type: "button",
+    className: "btn btn-ghost",
+    text: "Delete",
+    onClick: async () => {
+      const ok = await confirmDialog({
+        title: "Delete invoice",
+        message: "The file is purged and can't be undone.",
+        confirmLabel: "Delete",
+        danger: true,
+      });
+      if (!ok) return;
+      setSaving(true);
+      try {
+        await api(`/v1/invoices/${inv.id}`, { method: "DELETE" });
+        toast("Deleted");
+        closeDrawer();
+        setState({ refreshToken: Date.now() });
+      } catch (err) {
+        handleActionError(err, inv.id);
+        setSaving(false);
+      }
+    },
+  });
+  actionBtns.push(deleteBtn);
+  footer.appendChild(deleteBtn);
 
   shell.append(header, split, footer);
 }
@@ -328,7 +362,7 @@ async function resolveDuplicateId(inv, number) {
   }
 }
 
-async function doApprove(inv) {
+async function doApprove(inv, setSaving = () => {}) {
   let note = null;
   if (inv.status === "needs_review") {
     note = await promptDialog({
@@ -338,6 +372,7 @@ async function doApprove(inv) {
     });
     if (!note) return;
   }
+  setSaving(true);
   try {
     await api(`/v1/invoices/${inv.id}/approve`, { method: "POST", body: { note } });
     toast("Approved");
@@ -345,10 +380,11 @@ async function doApprove(inv) {
     setState({ refreshToken: Date.now() });
   } catch (err) {
     handleActionError(err, inv.id);
+    setSaving(false);
   }
 }
 
-async function doReject(inv) {
+async function doReject(inv, setSaving = () => {}) {
   const reason = await promptDialog({
     title: "Reject invoice",
     message: "Reason for rejection (required).",
@@ -356,6 +392,7 @@ async function doReject(inv) {
     danger: true,
   });
   if (!reason) return;
+  setSaving(true);
   try {
     await api(`/v1/invoices/${inv.id}/reject`, { method: "POST", body: { reason } });
     toast("Rejected");
@@ -363,6 +400,7 @@ async function doReject(inv) {
     setState({ refreshToken: Date.now() });
   } catch (err) {
     handleActionError(err, inv.id);
+    setSaving(false);
   }
 }
 
@@ -413,12 +451,14 @@ function section(title, fields) {
   ]);
 }
 
-function field(id, label, value, mono = false) {
+function field(id, label, value, mono = false, { amount = false } = {}) {
+  const text = value == null || value === "" ? "—" : String(value);
   return el("div", { className: "field", dataset: id ? { field: id } : undefined }, [
     el("div", { className: "label", text: label }),
     el("div", {
-      className: `value${mono ? " mono" : ""}`,
-      text: value == null || value === "" ? "—" : String(value),
+      className: `value${mono ? " mono" : ""}${amount ? " num" : ""}`,
+      text,
+      title: text !== "—" && text.length > 40 ? text : undefined,
     }),
   ]);
 }

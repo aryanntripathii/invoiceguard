@@ -42,8 +42,10 @@ def post_event(
     if body.name != "review_opened":
         raise ValidationAppError("Event must be recorded server-side", code="EVENT_FORBIDDEN")
 
-    client_ip = request.client.host if request.client else "unknown"
-    get_rate_limiter().check(f"events:{principal.key_id}:{client_ip}", limit=60, window_seconds=60)
+    from app.core.request_info import client_ip as resolve_client_ip
+
+    ip = resolve_client_ip(request)
+    get_rate_limiter().check(f"events:{principal.key_id}:{ip}", limit=60, window_seconds=60)
 
     record_event(
         db,

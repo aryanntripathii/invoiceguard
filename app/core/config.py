@@ -43,6 +43,12 @@ class Settings(BaseSettings):
     leads_hash_salt: str = ""
     analytics_events_retention_days: int = 180
 
+    # Lead notifications (optional — NullNotifier when unset)
+    notify_telegram_bot_token: str = ""
+    notify_telegram_chat_id: str = ""
+    resend_api_key: str = ""
+    notify_email_to: str = ""
+
     @field_validator("app_env", "storage_backend", "llm_provider", "llm_fallback_provider")
     @classmethod
     def normalize_lower(cls, value: str) -> str:

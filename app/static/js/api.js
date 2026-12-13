@@ -68,9 +68,13 @@ export async function api(path, options = {}) {
     let message = err.message || res.statusText;
     if (res.status === 429) {
       const retry = res.headers.get("Retry-After");
-      message = retry
-        ? `Slow down — try again in ${retry}s`
-        : message || "Slow down — rate limited";
+      if (path.startsWith("/v1/leads")) {
+        message = "Too many attempts, try again later";
+      } else if (retry) {
+        message = `Slow down — try again in ${retry}s`;
+      } else {
+        message = message || "Slow down — rate limited";
+      }
     }
     throw new ApiError({
       code: err.code || "HTTP_ERROR",

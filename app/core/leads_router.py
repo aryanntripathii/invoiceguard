@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.leads import LeadCreateRequest, create_lead
+from app.core.request_info import client_ip, client_user_agent
 
 router = APIRouter(prefix="/v1/leads", tags=["leads"])
 
@@ -17,6 +18,9 @@ def submit_lead(
     request: Request,
     db: Session = Depends(get_db),
 ) -> dict:
-    client_ip = request.client.host if request.client else "unknown"
-    user_agent = request.headers.get("user-agent") or ""
-    return create_lead(db, body, client_ip=client_ip, user_agent=user_agent)
+    return create_lead(
+        db,
+        body,
+        client_ip=client_ip(request),
+        user_agent=client_user_agent(request),
+    )

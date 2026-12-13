@@ -83,7 +83,29 @@
 .tab.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .tab .count { font-family: var(--mono); font-size: 0.8em; opacity: 0.85; }
 
-.table-wrap { overflow-x: auto; border-top: 1px solid var(--line); }
+.table-wrap { overflow-x: auto; border-top: 1px solid var(--line); -webkit-overflow-scrolling: touch; }
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  max-width: 100%;
+}
+.table-scroll table.data { margin: 0; min-width: 480px; }
+.table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+}
+.truncate {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cell-vendor { max-width: 12rem; }
 table.data {
   width: 100%;
   border-collapse: collapse;
@@ -103,6 +125,7 @@ table.data th {
   letter-spacing: 0.04em;
   font-weight: 600;
 }
+table.data th.num,
 table.data td.num { text-align: right; font-variant-numeric: tabular-nums; }
 table.data tr.clickable { cursor: pointer; }
 table.data tr.clickable:hover { background: var(--accent-soft); }
@@ -240,6 +263,7 @@ table.data tr.shimmer {
 }
 .issue-card:hover { border-color: var(--review); }
 .issue-card .code { font-family: var(--mono); font-size: 0.8rem; color: var(--review); }
+.issue-card .issue-field { font-size: 0.8rem; margin-left: auto; }
 
 .timeline { list-style: none; margin: 0; padding: 0; }
 .timeline li {

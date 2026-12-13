@@ -48,8 +48,10 @@ def create_demo_session(request: Request, db: Session = Depends(get_db)) -> Demo
     if not settings.demo_mode and settings.is_production:
         raise AppError("Demo mode is disabled", code="DEMO_DISABLED", status_code=403)
 
-    client_ip = request.client.host if request.client else "unknown"
-    get_rate_limiter().check(f"demo:{client_ip}", limit=10, window_seconds=3600)
+    from app.core.request_info import client_ip as resolve_client_ip
+
+    ip = resolve_client_ip(request)
+    get_rate_limiter().check(f"demo:{ip}", limit=10, window_seconds=3600)
 
     expires = datetime.now(timezone.utc) + timedelta(hours=24)
     tenant = Tenant(

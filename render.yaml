@@ -45,6 +45,14 @@ services:
         generateValue: true
       - key: LEADS_HASH_SALT
         generateValue: true
+      - key: NOTIFY_TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: NOTIFY_TELEGRAM_CHAT_ID
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: NOTIFY_EMAIL_TO
+        sync: false
 
 # Purge: do not use a Render cron (not free / would need the same secrets).
 # Schedule daily from cron-job.org (free):

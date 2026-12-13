@@ -5,8 +5,8 @@ export const STATUS_LABELS = {
   approved: "Approved",
   rejected: "Rejected",
   failed: "Failed",
-  queued: "Queued",
-  extracting: "Extracting",
+  queued: "Processing",
+  extracting: "Processing",
 };
 
 export function statusLabel(status) {

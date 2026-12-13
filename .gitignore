@@ -46,3 +46,5 @@ docs/
 *.log
 node_modules/
 .claude/
+
+FIX_PROMPT_UI_LEADS.md

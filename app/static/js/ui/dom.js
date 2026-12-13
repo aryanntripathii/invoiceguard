@@ -35,17 +35,46 @@ export function escapeHtml(str) {
 
 export function money(value, currency = "INR") {
   if (value === null || value === undefined || value === "") return "—";
-  const n = Number(value);
+  // Prefer string decimals from the API to avoid float artifacts.
+  const raw = typeof value === "number" ? value.toFixed(2) : String(value).trim();
+  const n = Number(raw);
   if (Number.isNaN(n)) return String(value);
+  const code = (currency || "INR").toUpperCase();
+  const locale = code === "INR" ? "en-IN" : "en-US";
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(locale, {
       style: "currency",
-      currency: currency || "INR",
+      currency: code,
+      minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(n);
   } catch {
-    return `${currency || ""} ${n.toFixed(2)}`.trim();
+    const grouped =
+      code === "INR"
+        ? n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : n.toFixed(2);
+    return `${code} ${grouped}`;
   }
+}
+
+/** Invoice dates as DD MMM YYYY (e.g. 10 Oct 2024). */
+export function formatDate(value) {
+  if (value == null || value === "") return "—";
+  const s = String(value).trim();
+  // Date-only YYYY-MM-DD — parse as UTC noon to avoid TZ day shifts.
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  let d;
+  if (m) {
+    d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12));
+  } else {
+    d = new Date(s);
+  }
+  if (Number.isNaN(d.getTime())) return s;
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const mon = months[d.getUTCMonth()];
+  const year = d.getUTCFullYear();
+  return `${day} ${mon} ${year}`;
 }
 
 export function relativeTime(iso) {
@@ -57,4 +86,10 @@ export function relativeTime(iso) {
   if (sec < 3600) return `${Math.floor(sec / 60)}m ago`;
   if (sec < 86400) return `${Math.floor(sec / 3600)}h ago`;
   return `${Math.floor(sec / 86400)}d ago`;
+}
+
+/** Truncating text node with full value in title tooltip. */
+export function truncText(text, className = "truncate") {
+  const value = text == null || text === "" ? "—" : String(text);
+  return el("span", { className, text: value, title: value === "—" ? undefined : value });
 }

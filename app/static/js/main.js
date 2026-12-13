@@ -1,10 +1,10 @@
 import { clear } from "./ui/dom.js";
 import { getApiKey, api, clearApiKey } from "./api.js";
 import { getState, setState, subscribe } from "./state.js";
-import { renderLanding } from "./views/landing.js";
-import { renderShell } from "./views/shell.js";
-import { openReview, approveSelected, rejectSelected } from "./views/review.js";
-import { bindKeyboard } from "./ui/keyboard.js";
+import { renderLanding } from "./views/landing.js?v=3";
+import { renderShell } from "./views/shell.js?v=3";
+import { openReview, approveSelected, rejectSelected } from "./views/review.js?v=3";
+import { bindKeyboard } from "./ui/keyboard.js?v=3";
 import { toast } from "./ui/toast.js";
 import { closeDrawer } from "./ui/drawer.js";
 
@@ -123,9 +123,13 @@ async function loadData() {
       count,
       stats,
       loading: false,
+      error: null,
     });
   } catch (err) {
-    setState({ loading: false });
+    setState({
+      loading: false,
+      error: err.message || "Failed to load invoices",
+    });
     if (err.status === 401) return;
     toast(err.message || "Failed to load", { requestId: err.request_id });
   }

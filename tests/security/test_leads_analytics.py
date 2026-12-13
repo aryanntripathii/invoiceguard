@@ -213,3 +213,68 @@ def test_admin_not_in_openapi(app_client, admin_env):
     paths = spec.get("paths", {})
     assert "/v1/admin/metrics" not in paths
     assert "/v1/admin/leads.csv" not in paths
+
+
+def test_valid_lead_notifies_once(app_client, admin_env):
+    reset_rate_limiter()
+    app_client.fake_notifier.reset()
+    res = app_client.post("/v1/leads", json=_lead_payload(email="notify-once@example.com"))
+    assert res.status_code == 202
+    assert res.json()["status"] == "accepted"
+    assert len(app_client.fake_notifier.leads) == 1
+    assert app_client.fake_notifier.leads[0].email == "notify-once@example.com"
+
+
+def test_duplicate_lead_no_second_notification(app_client, admin_env):
+    reset_rate_limiter()
+    app_client.fake_notifier.reset()
+    assert app_client.post("/v1/leads", json=_lead_payload(email="dup-n@example.com")).status_code == 202
+    assert app_client.post("/v1/leads", json=_lead_payload(email="dup-n@example.com")).status_code == 202
+    assert len(app_client.fake_notifier.leads) == 1
+
+
+def test_honeypot_no_notify(app_client, admin_env):
+    reset_rate_limiter()
+    app_client.fake_notifier.reset()
+    res = app_client.post("/v1/leads", json=_lead_payload(website="http://bot.test"))
+    assert res.status_code == 202
+    assert len(app_client.fake_notifier.leads) == 0
+
+
+def test_notifier_failure_still_202(app_client, admin_env):
+    reset_rate_limiter()
+    app_client.fake_notifier.reset()
+    app_client.fake_notifier.fail_next = True
+    res = app_client.post("/v1/leads", json=_lead_payload(email="still-ok@example.com"))
+    assert res.status_code == 202
+    session = get_session_factory()()
+    try:
+        assert session.query(Lead).filter(Lead.email_normalized == "still-ok@example.com").count() == 1
+    finally:
+        session.close()
+
+
+def test_lead_rate_limit_per_forwarded_ip(app_client, admin_env):
+    """Two different X-Forwarded-For clients must not share one rate-limit bucket."""
+    reset_rate_limiter()
+    for i in range(5):
+        r = app_client.post(
+            "/v1/leads",
+            json=_lead_payload(email=f"ip-a-{i}@example.com"),
+            headers={"X-Forwarded-For": "203.0.113.10"},
+        )
+        assert r.status_code == 202, r.text
+    blocked = app_client.post(
+        "/v1/leads",
+        json=_lead_payload(email="ip-a-overflow@example.com"),
+        headers={"X-Forwarded-For": "203.0.113.10"},
+    )
+    assert blocked.status_code == 429
+    assert "Too many attempts" in blocked.json()["error"]["message"]
+
+    other = app_client.post(
+        "/v1/leads",
+        json=_lead_payload(email="ip-b-ok@example.com"),
+        headers={"X-Forwarded-For": "198.51.100.20"},
+    )
+    assert other.status_code == 202, other.text

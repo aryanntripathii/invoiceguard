@@ -3,10 +3,10 @@ import { icons } from "../ui/icons.js";
 import { clearApiKey, api } from "../api.js";
 import { getState, setState } from "../state.js";
 import { renderStats } from "./stats.js";
-import { renderTable } from "./table.js";
+import { renderTable } from "./table.js?v=3";
 import { renderUpload, wireDropTarget } from "./upload.js";
 import { renderExport } from "./export.js";
-import { openReview } from "./review.js";
+import { openReview } from "./review.js?v=3";
 import { toast } from "../ui/toast.js";
 import { openLeadDialog } from "./leadForm.js";
 

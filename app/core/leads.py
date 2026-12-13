@@ -18,7 +18,7 @@ from app.core.audit import record_event as record_audit_event
 from app.core.config import get_settings
 from app.core.csv_safe import escape_csv_cell
 from app.core.db import Base
-from app.core.errors import UnauthorizedError, ValidationAppError
+from app.core.errors import RateLimitError, UnauthorizedError, ValidationAppError
 from app.core.ratelimit import get_rate_limiter
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -101,7 +101,10 @@ def create_lead(
     if not email or not EMAIL_RE.match(email) or len(email) > 320:
         raise ValidationAppError("Invalid email", code="INVALID_EMAIL")
 
-    get_rate_limiter().check(f"leads:{client_ip}", limit=5, window_seconds=3600)
+    try:
+        get_rate_limiter().check(f"leads:{client_ip}", limit=5, window_seconds=3600)
+    except RateLimitError:
+        raise RateLimitError("Too many attempts, try again later") from None
 
     settings = get_settings()
     salt = settings.leads_hash_salt or "dev-leads-salt"
@@ -160,6 +163,21 @@ def create_lead(
         props={"source_page": lead.source_page, "role": lead.role},
     )
     db.commit()
+
+    from app.core.notify import LeadNotifyPayload, enqueue_lead_notify
+
+    enqueue_lead_notify(
+        LeadNotifyPayload(
+            product=source_product,
+            email=lead.email,
+            company=lead.company,
+            role=lead.role,
+            use_case=lead.use_case,
+            source_page=lead.source_page,
+            created_at=lead.created_at or datetime.now(timezone.utc),
+            lead_id=lead.id,
+        )
+    )
     return {"status": "accepted"}
 
 

@@ -39,6 +39,7 @@ def app_client(tmp_path, monkeypatch):
     from app.core.config import get_settings
     from app.core.jobs import reset_job_runner
     from app.core.llm.factory import set_llm_provider
+    from app.core.notify import FakeNotifier, reset_notifier, set_notifier
     from app.core.ratelimit import reset_rate_limiter
     from app.core.storage import reset_storage
     import app.core.db as dbmod
@@ -47,20 +48,27 @@ def app_client(tmp_path, monkeypatch):
     reset_job_runner()
     reset_storage()
     reset_rate_limiter()
+    reset_notifier()
     set_llm_provider(None)
     dbmod._engine = None
     dbmod._SessionLocal = None
 
+    fake_notifier = FakeNotifier()
+    set_notifier(fake_notifier)
+
     from app.main import create_app
 
     application = create_app()
+    application.state.fake_notifier = fake_notifier
     with TestClient(application) as client:
+        client.fake_notifier = fake_notifier
         yield client
 
     get_settings.cache_clear()
     reset_job_runner()
     reset_storage()
     reset_rate_limiter()
+    reset_notifier()
     set_llm_provider(None)
     dbmod._engine = None
     dbmod._SessionLocal = None

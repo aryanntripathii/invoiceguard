@@ -1,11 +1,11 @@
-import { el, clear, money } from "../ui/dom.js";
+import { el, clear, money, formatDate, relativeTime, truncText } from "../ui/dom.js?v=3";
 import { statusIcon } from "../ui/icons.js";
-import { statusLabel } from "../ui/status.js";
+import { statusLabel } from "../ui/status.js?v=3";
 import { getState, setState } from "../state.js";
 
 /** Renders tabs + rows into the invoices card body (toolbar lives outside and stays focused). */
 export function renderTable(host, { onOpen }) {
-  const { invoices, loading, filter, stats, selectedId, count } = getState();
+  const { invoices, loading, filter, stats, selectedId, count, error } = getState();
   clear(host);
 
   const counts = stats.counts || {};
@@ -33,6 +33,21 @@ export function renderTable(host, { onOpen }) {
   }
   host.appendChild(tabs);
 
+  if (error && !invoices.length) {
+    host.appendChild(
+      el("div", { className: "empty" }, [
+        el("p", { text: error }),
+        el("button", {
+          type: "button",
+          className: "btn btn-ghost",
+          text: "Retry",
+          onClick: () => setState({ refreshToken: Date.now(), error: null }),
+        }),
+      ])
+    );
+    return;
+  }
+
   if (loading && !invoices.length) {
     host.appendChild(el("div", { className: "empty muted" }, [
       el("div", { className: "skeleton" }),
@@ -54,6 +69,7 @@ export function renderTable(host, { onOpen }) {
     return;
   }
 
+  const wrap = el("div", { className: "table-wrap" });
   const table = el("table", { className: "data" });
   table.appendChild(
     el("thead", {}, [
@@ -63,6 +79,7 @@ export function renderTable(host, { onOpen }) {
         el("th", { text: "Number" }),
         el("th", { text: "Date" }),
         el("th", { className: "num", text: "Total" }),
+        el("th", { text: "Uploaded" }),
         el("th", { text: "Issues" }),
       ]),
     ])
@@ -84,13 +101,18 @@ export function renderTable(host, { onOpen }) {
     pill.append(statusIcon(inv.status), document.createTextNode(` ${statusLabel(inv.status)}`));
     tr.append(
       el("td", {}, [pill]),
-      el("td", {}, [
-        el("div", { text: inv.vendor_name || "—" }),
-        el("div", { className: "muted", text: inv.filename || "" }),
+      el("td", { className: "cell-vendor" }, [
+        truncText(inv.vendor_name || "—", "truncate"),
+        el("div", { className: "muted truncate", text: inv.filename || "", title: inv.filename || undefined }),
       ]),
-      el("td", { className: "mono", text: inv.invoice_number || "—" }),
-      el("td", { text: inv.invoice_date || "—" }),
+      el("td", { className: "mono" }, [truncText(inv.invoice_number || "—", "truncate mono")]),
+      el("td", { text: formatDate(inv.invoice_date) }),
       el("td", { className: "num", text: money(inv.total, inv.currency) }),
+      el("td", {
+        className: "muted",
+        text: relativeTime(inv.created_at) || "—",
+        title: inv.created_at || undefined,
+      }),
       el("td", {}, [
         issueCount
           ? el("span", { className: "chip chip-amber", text: `${issueCount} issue${issueCount === 1 ? "" : "s"}` })
@@ -100,7 +122,8 @@ export function renderTable(host, { onOpen }) {
     tbody.appendChild(tr);
   }
   table.appendChild(tbody);
-  host.appendChild(table);
+  wrap.appendChild(table);
+  host.appendChild(wrap);
   host.appendChild(
     el("div", {
       className: "table-footer muted",
