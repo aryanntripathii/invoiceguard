@@ -1,0 +1,28 @@
+{
+  "key": "08_wrong_total",
+  "filename": "08_wrong_total.pdf",
+  "expected_status": "Needs review",
+  "break_reason": "wrong_total",
+  "fields": {
+    "vendor_name": "MathFail Supplies",
+    "vendor_address": "Sector 62, Noida, UP",
+    "invoice_number": "MF-333",
+    "invoice_date": "2024-10-10",
+    "due_date": null,
+    "gstin_or_vat": "09AABCN4412K1ZH",
+    "currency": "INR",
+    "line_items": [
+      {
+        "description": "Toner cartridges",
+        "quantity": 6,
+        "unit_price": 2200,
+        "amount": 13200
+      }
+    ],
+    "subtotal": 13200,
+    "tax_amount": 2376.0,
+    "tax_rate": 18.0,
+    "total": 99999.0,
+    "notes": "DEMO: total intentionally wrong"
+  }
+}

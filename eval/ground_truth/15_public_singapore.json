@@ -1,0 +1,34 @@
+{
+  "key": "15_public_singapore",
+  "filename": "15_public_singapore.pdf",
+  "expected_status": "Approved",
+  "break_reason": null,
+  "fields": {
+    "vendor_name": "Lion City Supplies Pte Ltd",
+    "vendor_address": "10 Anson Road, Singapore",
+    "invoice_number": "LCS-8890",
+    "invoice_date": "2024-02-19",
+    "due_date": null,
+    "gstin_or_vat": "M2-1234567-A",
+    "currency": "SGD",
+    "line_items": [
+      {
+        "description": "Workstation monitors",
+        "quantity": 6,
+        "unit_price": 280,
+        "amount": 1680
+      },
+      {
+        "description": "HDMI cables",
+        "quantity": 12,
+        "unit_price": 15,
+        "amount": 180
+      }
+    ],
+    "subtotal": 1860,
+    "tax_amount": 167.4,
+    "tax_rate": 9.0,
+    "total": 2027.4,
+    "notes": null
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "key": "05_kolkata_tea_ok",
+  "filename": "05_kolkata_tea_ok.pdf",
+  "expected_status": "Approved",
+  "break_reason": null,
+  "fields": {
+    "vendor_name": "Hooghly Tea Traders",
+    "vendor_address": "Burrabazar, Kolkata, WB",
+    "invoice_number": "HTT-908",
+    "invoice_date": "2024-08-22",
+    "due_date": null,
+    "gstin_or_vat": "19AADCS0472N1ZZ",
+    "currency": "INR",
+    "line_items": [
+      {
+        "description": "Assam CTC \u2014 50kg bags",
+        "quantity": 20,
+        "unit_price": 650,
+        "amount": 13000
+      },
+      {
+        "description": "Packaging materials",
+        "quantity": 1,
+        "unit_price": 1800,
+        "amount": 1800
+      }
+    ],
+    "subtotal": 14800,
+    "tax_amount": 2664.0,
+    "tax_rate": 18.0,
+    "total": 17464.0,
+    "notes": null
+  }
+}

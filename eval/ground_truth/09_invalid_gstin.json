@@ -1,0 +1,28 @@
+{
+  "key": "09_invalid_gstin",
+  "filename": "09_invalid_gstin.pdf",
+  "expected_status": "Needs review",
+  "break_reason": "invalid_gstin",
+  "fields": {
+    "vendor_name": "Checksum Fail Traders",
+    "vendor_address": "Whitefield, Bengaluru",
+    "invoice_number": "CFT-19",
+    "invoice_date": "2024-09-05",
+    "due_date": null,
+    "gstin_or_vat": "29AABCU9603R1Z0",
+    "currency": "INR",
+    "line_items": [
+      {
+        "description": "Consulting hours",
+        "quantity": 20,
+        "unit_price": 2500,
+        "amount": 50000
+      }
+    ],
+    "subtotal": 50000,
+    "tax_amount": 9000.0,
+    "tax_rate": 18.0,
+    "total": 59000.0,
+    "notes": "DEMO: GSTIN checksum invalid"
+  }
+}

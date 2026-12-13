@@ -1,0 +1,92 @@
+[
+  {
+    "key": "01_cloudstack_ok",
+    "filename": "01_cloudstack_ok.pdf",
+    "expected_status": "Approved",
+    "break_reason": null
+  },
+  {
+    "key": "02_officeworks_ok",
+    "filename": "02_officeworks_ok.pdf",
+    "expected_status": "Approved",
+    "break_reason": null
+  },
+  {
+    "key": "03_printlab_ok",
+    "filename": "03_printlab_ok.pdf",
+    "expected_status": "Approved",
+    "break_reason": null
+  },
+  {
+    "key": "04_chennai_logistics_ok",
+    "filename": "04_chennai_logistics_ok.pdf",
+    "expected_status": "Approved",
+    "break_reason": null
+  },
+  {
+    "key": "05_kolkata_tea_ok",
+    "filename": "05_kolkata_tea_ok.pdf",
+    "expected_status": "Approved",
+    "break_reason": null
+  },
+  {
+    "key": "06_ahmedabad_textiles_ok",
+    "filename": "06_ahmedabad_textiles_ok.pdf",
+    "expected_status": "Approved",
+    "break_reason": null
+  },
+  {
+    "key": "07_hyderabad_saas_ok",
+    "filename": "07_hyderabad_saas_ok.pdf",
+    "expected_status": "Approved",
+    "break_reason": null
+  },
+  {
+    "key": "08_wrong_total",
+    "filename": "08_wrong_total.pdf",
+    "expected_status": "Needs review",
+    "break_reason": "wrong_total"
+  },
+  {
+    "key": "09_invalid_gstin",
+    "filename": "09_invalid_gstin.pdf",
+    "expected_status": "Needs review",
+    "break_reason": "invalid_gstin"
+  },
+  {
+    "key": "10_duplicate_of_01",
+    "filename": "10_duplicate_of_01.pdf",
+    "expected_status": "Needs review",
+    "break_reason": "duplicate"
+  },
+  {
+    "key": "11_public_acme_us",
+    "filename": "11_public_acme_us.pdf",
+    "expected_status": "Approved",
+    "break_reason": null
+  },
+  {
+    "key": "12_public_berlin_vat",
+    "filename": "12_public_berlin_vat.pdf",
+    "expected_status": "Approved",
+    "break_reason": null
+  },
+  {
+    "key": "13_public_london_vat",
+    "filename": "13_public_london_vat.pdf",
+    "expected_status": "Approved",
+    "break_reason": null
+  },
+  {
+    "key": "14_public_sydney",
+    "filename": "14_public_sydney.pdf",
+    "expected_status": "Approved",
+    "break_reason": null
+  },
+  {
+    "key": "15_public_singapore",
+    "filename": "15_public_singapore.pdf",
+    "expected_status": "Approved",
+    "break_reason": null
+  }
+]

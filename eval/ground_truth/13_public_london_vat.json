@@ -1,0 +1,28 @@
+{
+  "key": "13_public_london_vat",
+  "filename": "13_public_london_vat.pdf",
+  "expected_status": "Approved",
+  "break_reason": null,
+  "fields": {
+    "vendor_name": "Thames Print Co Ltd",
+    "vendor_address": "14 Shoreditch High St, London",
+    "invoice_number": "TPC-2201",
+    "invoice_date": "2024-04-08",
+    "due_date": null,
+    "gstin_or_vat": "GB123456789",
+    "currency": "GBP",
+    "line_items": [
+      {
+        "description": "Brochure print (A5)",
+        "quantity": 2000,
+        "unit_price": 0.35,
+        "amount": 700.0
+      }
+    ],
+    "subtotal": 700.0,
+    "tax_amount": 140.0,
+    "tax_rate": 20.0,
+    "total": 840.0,
+    "notes": null
+  }
+}

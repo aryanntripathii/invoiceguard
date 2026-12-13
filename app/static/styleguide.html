@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InvoiceGuard — styleguide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Literata:opsz,wght@7..72,500;7..72,600;7..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/tokens.css" />
+  <link rel="stylesheet" href="/static/css/base.css" />
+  <link rel="stylesheet" href="/static/css/components.css" />
+  <link rel="stylesheet" href="/static/css/layout.css" />
+</head>
+<body>
+  <main class="shell-main">
+    <div class="toolbar">
+      <h1 class="brand">InvoiceGuard styleguide</h1>
+      <button type="button" class="btn btn-ghost" id="theme-toggle">Toggle theme</button>
+    </div>
+
+    <section class="card">
+      <h2>Buttons</h2>
+      <div class="row row-gap-md row-wrap">
+        <button type="button" class="btn btn-primary">Primary</button>
+        <button type="button" class="btn btn-ghost">Ghost</button>
+        <button type="button" class="btn btn-danger">Danger</button>
+        <button type="button" class="btn btn-primary" disabled>Disabled</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Inputs</h2>
+      <div class="field-grid">
+        <input class="input" type="text" placeholder="Vendor name" aria-label="Vendor" />
+        <select class="select" aria-label="Sort">
+          <option>Newest</option>
+          <option>Amount</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Status pills</h2>
+      <div class="row row-gap row-wrap">
+        <span class="pill pill-approved">approved</span>
+        <span class="pill pill-validated">validated</span>
+        <span class="pill pill-needs_review">needs_review</span>
+        <span class="pill pill-failed">failed</span>
+        <span class="pill pill-rejected">rejected</span>
+        <span class="pill pill-queued">queued</span>
+        <span class="pill pill-extracting">extracting</span>
+      </div>
+      <div class="row row-gap row-wrap">
+        <span class="chip">Tenant-isolated</span>
+        <span class="chip chip-amber">2 issues</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Stats</h2>
+      <div class="stats">
+        <button type="button" class="stat-tile active"><div class="label">Needs review</div><div class="value">3</div></button>
+        <button type="button" class="stat-tile"><div class="label">Validated</div><div class="value">1</div></button>
+        <button type="button" class="stat-tile"><div class="label">Approved</div><div class="value">12</div></button>
+        <button type="button" class="stat-tile"><div class="label">Failed</div><div class="value">0</div></button>
+        <button type="button" class="stat-tile"><div class="label">Approved value</div><div class="value">₹4,20,000</div></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Table</h2>
+      <div class="tabs">
+        <button type="button" class="tab active">All <span class="count">16</span></button>
+        <button type="button" class="tab">Needs review <span class="count">3</span></button>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Vendor</th>
+              <th>Number</th>
+              <th>Date</th>
+              <th class="num">Total</th>
+              <th>Issues</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="clickable">
+              <td><span class="pill pill-needs_review">needs_review</span></td>
+              <td>CloudStack Labs<div class="muted">08_wrong_total.pdf</div></td>
+              <td class="mono">INV-1008</td>
+              <td>2024-11-02</td>
+              <td class="num">₹53,000.00</td>
+              <td><span class="chip chip-amber">1 issue</span></td>
+            </tr>
+            <tr class="clickable shimmer">
+              <td><span class="pill pill-extracting">extracting</span></td>
+              <td>Acme Corp<div class="muted">scan.pdf</div></td>
+              <td class="mono">—</td>
+              <td>—</td>
+              <td class="num">—</td>
+              <td><span class="muted">—</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Skeleton / toast preview</h2>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <p class="muted mono">Hashes and GSTINs use JetBrains Mono: 29AA…Z5 · 22AAAAA0000A1Z5</p>
+    </section>
+  </main>
+  <script type="module">
+    const btn = document.getElementById("theme-toggle");
+    btn.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", cur);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "key": "06_ahmedabad_textiles_ok",
+  "filename": "06_ahmedabad_textiles_ok.pdf",
+  "expected_status": "Approved",
+  "break_reason": null,
+  "fields": {
+    "vendor_name": "Sabarmati Textiles",
+    "vendor_address": "Naroda GIDC, Ahmedabad",
+    "invoice_number": "ST-1204",
+    "invoice_date": "2024-07-15",
+    "due_date": null,
+    "gstin_or_vat": "24AAECP9087Q1ZJ",
+    "currency": "INR",
+    "line_items": [
+      {
+        "description": "Cotton fabric rolls",
+        "quantity": 12,
+        "unit_price": 3200,
+        "amount": 38400
+      }
+    ],
+    "subtotal": 38400,
+    "tax_amount": 6912.0,
+    "tax_rate": 18.0,
+    "total": 45312.0,
+    "notes": null
+  }
+}

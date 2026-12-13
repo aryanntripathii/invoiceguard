@@ -1,0 +1,52 @@
+services:
+  - type: web
+    name: invoiceguard
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # --proxy-headers/--forwarded-allow-ips only safe behind Render's reverse proxy
+    # (so request.client.host is the real visitor IP for rate limits / demo sessions).
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: LLM_FALLBACK_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-3.1-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: STORAGE_BACKEND
+        value: local
+      - key: STORAGE_DIR
+        value: /tmp/storage
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: invoices
+      - key: JOBS_MODE
+        value: thread
+      - key: CRON_SECRET
+        generateValue: true
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: LEADS_HASH_SALT
+        generateValue: true
+
+# Purge: do not use a Render cron (not free / would need the same secrets).
+# Schedule daily from cron-job.org (free):
+#   POST https://<your-host>/internal/cron/purge
+#   Header: X-Cron-Secret: <CRON_SECRET from the web service>

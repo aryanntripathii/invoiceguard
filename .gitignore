@@ -1,0 +1,48 @@
+# Secrets & local env
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Runtime data (never push real invoices / DB)
+data/
+uploads/
+*.db
+*.sqlite3
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# Local planning & tooling (not for GitHub)
+UI_PROMPTS.md
+TESTING.md
+.impeccable/
+.cursor/
+agent-transcripts/
+
+# Local screenshots / notes (not product source)
+docs/
+# Defensive: never commit keys, logs or local tooling
+*.pem
+*.key
+*.p12
+*.log
+node_modules/
+.claude/

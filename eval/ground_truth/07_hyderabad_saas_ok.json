@@ -1,0 +1,34 @@
+{
+  "key": "07_hyderabad_saas_ok",
+  "filename": "07_hyderabad_saas_ok.pdf",
+  "expected_status": "Approved",
+  "break_reason": null,
+  "fields": {
+    "vendor_name": "Deccan SaaS Labs",
+    "vendor_address": "HITEC City, Hyderabad",
+    "invoice_number": "DSL-2024-88",
+    "invoice_date": "2024-11-28",
+    "due_date": null,
+    "gstin_or_vat": "36AABCR5521P1Z2",
+    "currency": "INR",
+    "line_items": [
+      {
+        "description": "CRM seats (annual)",
+        "quantity": 10,
+        "unit_price": 4800,
+        "amount": 48000
+      },
+      {
+        "description": "Onboarding workshop",
+        "quantity": 1,
+        "unit_price": 15000,
+        "amount": 15000
+      }
+    ],
+    "subtotal": 63000,
+    "tax_amount": 11340.0,
+    "tax_rate": 18.0,
+    "total": 74340.0,
+    "notes": null
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "key": "04_chennai_logistics_ok",
+  "filename": "04_chennai_logistics_ok.pdf",
+  "expected_status": "Approved",
+  "break_reason": null,
+  "fields": {
+    "vendor_name": "Chennai Freight Co",
+    "vendor_address": "Guindy Industrial Estate, Chennai",
+    "invoice_number": "CFC-441",
+    "invoice_date": "2024-12-01",
+    "due_date": null,
+    "gstin_or_vat": "33AABCT1332L1ZL",
+    "currency": "INR",
+    "line_items": [
+      {
+        "description": "Interstate freight \u2014 Nov",
+        "quantity": 1,
+        "unit_price": 22000,
+        "amount": 22000
+      }
+    ],
+    "subtotal": 22000,
+    "tax_amount": 3960.0,
+    "tax_rate": 18.0,
+    "total": 25960.0,
+    "notes": null
+  }
+}
